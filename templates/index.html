@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Year Calculator System</title>
+    <style>
+        :root {
+            --bg: #f3efe7;
+            --panel: rgba(255, 255, 255, 0.82);
+            --panel-strong: #ffffff;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --accent: #d97706;
+            --accent-dark: #9a3412;
+            --border: rgba(148, 163, 184, 0.28);
+            --shadow: 0 24px 60px rgba(146, 64, 14, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at top left, rgba(251, 191, 36, 0.32), transparent 32%),
+                radial-gradient(circle at bottom right, rgba(249, 115, 22, 0.22), transparent 28%),
+                linear-gradient(135deg, #fffdf7 0%, #f6efe3 45%, #efe5d3 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .shell {
+            width: min(1120px, 100%);
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 24px;
+        }
+
+        .hero,
+        .card {
+            background: var(--panel);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            box-shadow: var(--shadow);
+        }
+
+        .hero {
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--accent-dark);
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            font-size: clamp(2.2rem, 4vw, 4.4rem);
+            line-height: 1;
+            margin: 18px 0 14px;
+            max-width: 10ch;
+        }
+
+        .lead {
+            font-size: 1.06rem;
+            line-height: 1.7;
+            color: var(--muted);
+            max-width: 54ch;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-top: 28px;
+        }
+
+        .stat {
+            background: rgba(255, 255, 255, 0.72);
+            border-radius: 20px;
+            padding: 18px;
+            border: 1px solid rgba(217, 119, 6, 0.12);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .stat:hover,
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 28px 50px rgba(120, 53, 15, 0.14);
+        }
+
+        .stat strong {
+            display: block;
+            font-size: 1.45rem;
+            margin-bottom: 6px;
+        }
+
+        .card {
+            padding: 28px;
+            animation: rise 0.45s ease;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            display: block;
+            font-size: 0.92rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 16px;
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            background: var(--panel-strong);
+            font-size: 1rem;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: rgba(217, 119, 6, 0.7);
+            box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.18);
+            transform: translateY(-1px);
+        }
+
+        .hint {
+            color: var(--muted);
+            margin: 6px 0 0;
+            font-size: 0.88rem;
+        }
+
+        button {
+            border: 0;
+            border-radius: 18px;
+            padding: 15px 18px;
+            width: 100%;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            color: white;
+            background: linear-gradient(135deg, var(--accent) 0%, #ea580c 100%);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 18px 28px rgba(234, 88, 12, 0.25);
+        }
+
+        .result,
+        .error {
+            margin-top: 22px;
+            border-radius: 20px;
+            padding: 18px;
+            animation: fadeIn 0.35s ease;
+        }
+
+        .result {
+            background: rgba(255, 255, 255, 0.88);
+            border: 1px solid rgba(217, 119, 6, 0.15);
+        }
+
+        .error {
+            background: rgba(254, 226, 226, 0.9);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            color: #991b1b;
+        }
+
+        .result h2 {
+            margin: 0 0 8px;
+            font-size: 1.3rem;
+        }
+
+        .result strong {
+            display: block;
+            font-size: 1.5rem;
+            margin-bottom: 12px;
+        }
+
+        .result ul {
+            margin: 0;
+            padding-left: 18px;
+            color: var(--muted);
+        }
+
+        .note {
+            margin-top: 18px;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes rise {
+            from { opacity: 0; transform: translateY(18px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 920px) {
+            .shell {
+                grid-template-columns: 1fr;
+            }
+
+            .stats,
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="shell">
+        <section class="hero">
+            <div>
+                <span class="eyebrow">Year Calculator System</span>
+                <h1>Calculate time with clarity.</h1>
+                <p class="lead">
+                    Compare two dates, measure year gaps, or instantly calculate age from a birth date.
+                    Results include years, months, weeks, days, and leap years for a complete time breakdown.
+                </p>
+            </div>
+
+            <div class="stats">
+                <div class="stat">
+                    <strong>Age</strong>
+                    Years, months, weeks, and days from birth date.
+                </div>
+                <div class="stat">
+                    <strong>Difference</strong>
+                    Full date or year-to-year comparison in one place.
+                </div>
+                <div class="stat">
+                    <strong>Countdown</strong>
+                    Clear elapsed or remaining year spans with leap-year tracking.
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <form method="post">
+                <div class="grid">
+                    <div class="full">
+                        <label for="birth_date">Birth Date</label>
+                        <input type="date" id="birth_date" name="birth_date" value="{{ form_data.birth_date }}">
+                        <p class="hint">Use this alone to calculate current age as of {{ today }}.</p>
+                    </div>
+
+                    <div>
+                        <label for="start_date">Start Date</label>
+                        <input type="date" id="start_date" name="start_date" value="{{ form_data.start_date }}">
+                    </div>
+
+                    <div>
+                        <label for="end_date">End Date</label>
+                        <input type="date" id="end_date" name="end_date" value="{{ form_data.end_date }}">
+                    </div>
+
+                    <div>
+                        <label for="start_year">Start Year</label>
+                        <input type="number" id="start_year" name="start_year" placeholder="e.g. 2001" value="{{ form_data.start_year }}">
+                    </div>
+
+                    <div>
+                        <label for="end_year">End Year</label>
+                        <input type="number" id="end_year" name="end_year" placeholder="e.g. 2030" value="{{ form_data.end_year }}">
+                    </div>
+
+                    <div class="full">
+                        <button type="submit">Calculate</button>
+                    </div>
+                </div>
+            </form>
+
+            {% if error %}
+                <div class="error">{{ error }}</div>
+            {% endif %}
+
+            {% if result %}
+                <div class="result">
+                    <h2>{{ result.title }}</h2>
+                    <strong>{{ result.summary }}</strong>
+                    <ul>
+                        {% for item in result.details %}
+                            <li>{{ item }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+
+            <p class="note">
+                Tip: fill only one mode at a time for the clearest result.
+            </p>
+        </section>
+    </main>
+</body>
+</html>
